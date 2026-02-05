@@ -1,0 +1,87 @@
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local Http = game:GetService("HttpService")
+local TCS = game:GetService("TextChatService")
+
+local plr = Players.LocalPlayer
+
+-- Translate
+local function trans(t)
+    local u="https://translate.googleapis.com/translate_a/single?client=gtx&sl=vi&tl=en&dt=t&q="..Http:UrlEncode(t)
+    return Http:JSONDecode(game:HttpGet(u))[1][1][1]
+end
+
+-- GUI
+local gui = Instance.new("ScreenGui", plr.PlayerGui)
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.fromOffset(240,110)
+frame.Position = UDim2.fromScale(.5,.5) - UDim2.fromOffset(120,55)
+frame.BackgroundColor3 = Color3.fromRGB(30,30,30)
+frame.BorderSizePixel = 0
+
+-- THANH KÉO (QUAN TRỌNG)
+local bar = Instance.new("Frame", frame)
+bar.Size = UDim2.new(1,0,0,25)
+bar.BackgroundColor3 = Color3.fromRGB(45,45,45)
+bar.BorderSizePixel = 0
+
+local title = Instance.new("TextLabel", bar)
+title.Size = UDim2.new(1,0,1,0)
+title.Text = "by mark"
+title.TextSize = 13
+title.TextColor3 = Color3.new(1,1,1)
+title.BackgroundTransparency = 1
+
+-- TextBox
+local box = Instance.new("TextBox", frame)
+box.Position = UDim2.fromOffset(5,30)
+box.Size = UDim2.new(1,-10,0,45)
+box.PlaceholderText = "Nhập tiếng Việt..."
+box.TextWrapped = true
+box.ClearTextOnFocus = false
+box.TextSize = 14
+box.BackgroundColor3 = Color3.fromRGB(50,50,50)
+box.TextColor3 = Color3.new(1,1,1)
+box.BorderSizePixel = 0
+
+-- Button
+local btn = Instance.new("TextButton", frame)
+btn.Position = UDim2.fromOffset(5,80)
+btn.Size = UDim2.new(1,-10,0,25)
+btn.Text = "gửi"
+btn.TextSize = 14
+btn.BackgroundColor3 = Color3.fromRGB(0,170,255)
+btn.TextColor3 = Color3.new(1,1,1)
+btn.BorderSizePixel = 0
+
+btn.MouseButton1Click:Connect(function()
+    if box.Text ~= "" then
+        TCS.TextChannels.RBXGeneral:SendAsync(trans(box.Text))
+        box.Text = ""
+    end
+end)
+
+-- DRAG MƯỢT
+local dragging, dragStart, startPos
+
+bar.InputBegan:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = i.Position
+        startPos = frame.Position
+    end
+end)
+
+UIS.InputChanged:Connect(function(i)
+    if dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+        local delta = i.Position - dragStart
+        frame.Position = startPos + UDim2.fromOffset(delta.X, delta.Y)
+    end
+end)
+
+UIS.InputEnded:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
